@@ -1,73 +1,129 @@
-# MixController v2 for Unitree Go2 —— 有限条件地形感知与本体输入复杂地形运动控制
+<div align="center">
 
-本项目融合主流四足运动控制论文的核心机制，在 **Isaac Lab 3.0 (`newton_mjwarp`)** 上为 Unitree Go2 训练统一复杂地形运动控制策略，并通过自描述 `.npz` 契约零样本部署至 **MuJoCo / ROS 2 (`go2-mix-deploy`)**。
+# `go2-mix-train`
 
-## 论文机制融合
+**Unitree Go2 复杂地形与 30×30 cm 交错梅花桩 —— 解耦双专家强化学习训练框架**
 
-| 模块 | 参考论文 | 实现要点 |
-|---|---|---|
-| **50 Hz 显隐式状态估计 (CENet)** | DreamWaQ (arXiv:2301.10602), HIMLoco (arXiv:2312.11460) | 5 帧 50 Hz 本体历史 `(5×45=225)` 经 MLP $\beta$-VAE 输出显式机体系线速度 $\hat{v}_t \in \mathbb{R}^3$ 与 16 维隐式地形/动力学上下文 $z_t$，辅以一步超前本体预测重建 $o_{t+1}$；消除腿式里程计漂移与 10 Hz 滞后 |
-| **有限地形感知与遮挡补全** | PIE (arXiv:2408.13740), START (arXiv:2512.13153), MARG (arXiv:2509.20036) | 双通道 `17×11` 高度扫描 `[scan_height, scan_mask]`（含台阶立面遮挡、机身自遮挡、随机丢点与 ±3 cm 噪声）经 3 层步长卷积 CNN 编码为 64 维特征，并由训练期辅助头做无遮挡高度图补全（Smooth L1） |
-| **非对称 Actor-Critic** | DreamWaQ, Unitree RL Lab | Actor 仅使用可部署 599 维观测（248.5k 参数，纯 numpy 推理 < 0.3 ms）；Critic 使用 245 维无噪特权观测（真值速度、无遮挡扫描、四足接触力、质量/质心/电机强度/外推扰动） |
-| **动作空间与物理对齐** | Learning to Walk in Minutes (arXiv:2109.11978), Unitree RL Lab | `q_des = clip(q_home + 0.25 * a_t, 0.9 * q_range)`，训练期 0–2 拍动作延迟；使用与部署 MJCF 同源的 `assets/go2_mjcf/go2/go2_robot.usda`（精确质量、惯量、armature=0.01、damping=0.1、frictionloss=0.2、足端摩擦 0.4、`kp=20/kd=1`） |
-| **10 级复杂地形课程与稠密奖励** | Learning to Walk in Minutes, DreamWaQ, MARG | `terrain_levels_vel` 自动课程覆盖上下金字塔楼梯（3→16 cm）、离散竖面方块（3→14 cm）、±18° 斜坡、随机粗糙/碎石（1→7 cm）与平地；17 项加性稠密奖励（速度跟踪、腾空时间、姿态/站高、关节加速度/力矩/功率、一/二阶动作平滑、防打滑/防绊脚/防非足碰撞） |
+[![Isaac Lab](https://img.shields.io/badge/Isaac%20Lab-3.0%20newton__mjwarp-76B900?style=flat-square&logo=nvidia)](https://isaac-sim.github.io/IsaacLab/)
+[![Robot](https://img.shields.io/badge/Robot-Unitree%20Go2-2563EB?style=flat-square)](https://www.unitree.com/go2)
+[![Policy](https://img.shields.io/badge/Actor-1075--dim%20%7C%20349K%20params-059669?style=flat-square)](#2-统一观测契约与网络结构)
+[![Deploy](https://img.shields.io/badge/Deploy%20Repo-go2--mix--deploy-EA580C?style=flat-square)](https://github.com/TC635807/go2-mix-deploy)
 
-## 仓库结构
+*单卡 8 GB GPU · 1075 维统一观测契约 · 零样本迁移至 MuJoCo / ROS 2*
 
-- `contract/layout.json` — 观测维度、缩放、动作语义与关节顺序单一权威契约（`obs_dim=599`）
-- `src/mixcontroller_parkour/` — Isaac Lab 任务包（注册 `Isaac-Velocity-Mix-Rough-UnitreeGo2` 与 `Isaac-Velocity-Mix-Flat-UnitreeGo2`）
-- `tools/train_parkour.py` — 训练入口
-- `analysis/export_ckpt.py` — 导出自描述部署 `.npz`（含权重 + `obs_layout` + 关节顺序映射）
-- `analysis/verify_numpy_parity.py` — PyTorch vs 部署侧 numpy 前向逐位对账（`max_abs_diff < 1e-5`）
-- `tests/test_mix.py` — 布局与网络前向/反向单元测试
-- `runs/go2_mix_v2.npz` — 最终导出策略（0.93 MB，iter 799，19.66M 步）
+</div>
 
-## 复现命令
+---
 
+## 1 项目亮点与系统架构
+
+本项目面向 **Unitree Go2** 四足机器人，在 **Isaac Lab 3.0 (`newton_mjwarp`)** 上训练可零样本部署到 MuJoCo 与 ROS 2 真机栈（配套部署仓：[TC635807/go2-mix-deploy](https://github.com/TC635807/go2-mix-deploy)）的复杂地形运动控制策略。
+
+针对“单一策略混合通用地形与稀疏梅花桩易互相污染”的工程痛点，本项目采用 **解耦双专家 + 地形-动作技能路由 + 目标点导航层** 四层闭环架构：
+
+<p align="center">
+  <img src="docs/figs/12_v3_dual_expert_router.svg" alt="MixController v3 完整闭环架构" width="94%"/>
+</p>
+
+- **Expert 1（通用复杂地形专家）**：纯净 19 项标准物理奖励、0% 梅花桩污染，专精 11 cm 上下楼梯、离散方盒、随机崎岖、斜坡与 60 N 突发侧推抗扰。
+- **Expert 2（30×30 cm 梅花桩专用专家）**：BeamDojo Soft→Hard 两阶段课程 + 真 2D 交错 30×30 cm 桩阵生成器 + 严格接触门控落足惩罚 + 停滞终止 (`stalled_on_terrain`) + 强化航向微调，彻底根治边缘抱团与转向掉头冲突。
+- **零样本无缝部署**：双专家共享完全同构的 `1075` 维观测与自描述 `1.31 MB` `.npz` 权重，部署侧纯 NumPy 推理 `< 0.3 ms/拍`。
+
+---
+
+## 2 统一观测契约与网络结构
+
+所有专家策略严格遵循 [`contract/layout.json`](contract/layout.json)：
+
+| 模块 | 规格 | 说明 |
+| :--- | :--- | :--- |
+| **Actor 观测 (`policy`)** | **1075 维** | `proprio(45)` + `scan_height(425)` + `scan_mask(425)` + `past_4(180)` |
+| **高程图 (`height_scanner`)** | **`25 × 17 @ 0.05 m`** | 覆盖机身前向 `1.2 m × 0.8 m`（`offset=(0.4, 0, 0)`，`yaw` 对齐） |
+| **Critic 特权观测 (`critic`)** | **483 维** | `proprio(45)` + `v_true(3)` + `clean_scan(425)` + `foot_contacts(4)` + `priv(6)` |
+| **辅助监督 (`aux`)** | **1773 维** | DreamWaQ CENet $\beta$-VAE 速度估计与一步预测重建 + 高程图 Inpainting |
+| **Actor 网络 (`MixActorModel`)** | **349,561 参数 (1.31 MB)** | `CENet` + `ScanEncoder(2D CNN)` + `FootPatchEncoder(FK 4×25)` + `Trunk MLP(256→128→12)` |
+| **物理与执行器对齐** | `50 Hz` 控制 / `5 ms` 物理 | `IdealPD(kp=20, kd=1)`、`action_scale=0.25`、0–2 拍动作延迟随机化 |
+
+---
+
+## 3 真实 MuJoCo 零样本实测结果
+
+### 3.1 Expert 1 — 通用复杂地形（7 场景严格步态体检）
+
+<p align="center">
+  <img src="docs/figs/14_expert1_terrain_scenes.png" alt="Expert 1 MuJoCo 四场景实测" width="94%"/>
+</p>
+
+| 测试场景 | 8s 存活 | `dx / dz` | 速度跟踪 `vx%` | 卡死 `stuck%` | 腾空 `air%` / 步频 | 关节顶限位 `lim%` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| `flat_walk` (`0.8 m/s`) | ✅ | `6.12 m / +0.07 m` | **99.0%** | 0.0% | 46.6% / 2.17 Hz | **1.2%** |
+| `flat_push60N` (60 N 侧推) | ✅ | `4.48 m / +0.08 m` | **95.9%** | 0.0% | 43.7% / 2.07 Hz | **6.0%** |
+| `wide_h110` (11 cm 高梯) | ✅ | **4.49 m / +0.74 m** | **96.1%** | 0.0% | 46.7% / 1.90 Hz | **10.0%** |
+| `hyb2` (混合复杂地形) | ✅ | **4.36 m / +0.23 m** | **94.0%** | 0.0% | 44.5% / 2.53 Hz | **7.0%** |
+| `rough_only` (随机崎岖) | ✅ | **4.30 m / +0.11 m** | **92.2%** | 0.0% | 42.2% / 1.87 Hz | **6.8%** |
+
+### 3.2 Expert 2 + 技能路由 + 导航层 — 30×30 cm 困难梅花桩全长通关
+
+在 `stepping_stones_hard`（15 排 30×30 cm 交错桩、16 cm 间隙、±6 cm 错落）上设目标点于对面绿色平台 `(8.80, 0.0)`：**27.54 s 零摔倒精准抵达（`dist = 0.14 m`, `y = +0.01 m`），路由完成 `ROUGH → STONES → ROUGH` 无缝闭环切换**。
+
+<p align="center">
+  <img src="docs/figs/15_stones_full_clear_frames.png" alt="30x30cm 困难梅花桩平台到平台全程通关" width="94%"/>
+</p>
+
+---
+
+## 4 快速开始
+
+### 环境要求
+- Ubuntu (WSL2 / Native) + NVIDIA GPU（实测 RTX 5060 Laptop 8 GB 可流畅跑 1024 并行环境）
+- [Isaac Lab 3.0 (`newton_mjwarp`)](https://isaac-sim.github.io/IsaacLab/)
+
+### 常用命令
 ```bash
-# 1. 单元测试
-cd "/home/tc63/Issac Lab/IsaacLab-3.0"
-PYTHONPATH="/home/tc63/Issac Lab/go2-mix-train/src" .venv/bin/python \
-  "/home/tc63/Issac Lab/go2-mix-train/tests/test_mix.py"
+export PYTHONPATH="$(pwd)/src:${PYTHONPATH:-}"
+export OMNI_KIT_ACCEPT_EULA=YES
+PY="/path/to/IsaacLab-3.0/.venv/bin/python"
 
-# 2. 复杂地形训练（RTX 5060 8GB: ~13,000 steps/s，800 iter ≈ 23.5 分钟）
-OMNI_KIT_ACCEPT_EULA=YES PYTHONPATH="/home/tc63/Issac Lab/go2-mix-train/src" .venv/bin/python \
-  "/home/tc63/Issac Lab/go2-mix-train/tools/train_parkour.py" \
-  --rl_library rsl_rl --task Isaac-Velocity-Mix-Rough-UnitreeGo2 \
-  --num_envs 1024 --max_iterations 800 --seed 42 --run_name go2_mix_v2
+# 1. 运行契约与网络单元测试
+"$PY" tests/test_mix.py
 
-# 3. 导出与 PyTorch/numpy 精度对账
-.venv/bin/python "/home/tc63/Issac Lab/go2-mix-train/analysis/export_ckpt.py" \
-  "<log_dir>/model_799.pt" --out "/home/tc63/Issac Lab/go2-mix-train/runs/go2_mix_v2.npz"
-.venv/bin/python "/home/tc63/Issac Lab/go2-mix-train/analysis/verify_numpy_parity.py" \
-  "<log_dir>/model_799.pt" "/home/tc63/Issac Lab/go2-mix-train/runs/go2_mix_v2.npz"
+# 2. 训练 Expert 1（通用复杂地形）
+MIX_SOFT_PIT=0 MIX_INIT_LEVEL=2 \
+"$PY" tools/train_parkour.py \
+  --task Isaac-Velocity-Mix-Rough-UnitreeGo2 \
+  --num_envs 1024 --max_iterations 1500 --run_name go2_expert_rough_v1
 
-# 4. MuJoCo 零样本多地形评测（部署仓）
-cd /home/tc63/mujoco/go2-mix-deploy
-.venv/bin/python scripts/eval_mix_v2.py --policy ros2_controller/policies/go2_mix_v2.npz --seeds 3 --duration 10
+# 3. 训练 / 续训 Expert 2（30x30cm 梅花桩；续训需传 --resume --checkpoint 绝对路径）
+MIX_PIT_DEPTH=-0.60 MIX_INIT_LEVEL=6 \
+"$PY" tools/train_parkour.py \
+  --task Isaac-Velocity-Mix-Stones-UnitreeGo2 \
+  --num_envs 1024 --max_iterations 1000 --run_name go2_expert_stones_v6 \
+  --resume --checkpoint "/abs/path/to/model_XXXX.pt"
 
-# 5. ROS 2 / UDP 闭环控制器运行
-.venv/bin/python ros2_controller/run_controller.py --controller policy --policy-profile go2_mix_v2 --target sim_udp
+# 4. 导出自描述部署权重 (.npz, 1.31 MB)
+"$PY" analysis/export_ckpt.py \
+  "/abs/path/to/model_XXXX.pt" --out runs/go2_expert_stones.npz
 ```
 
-## 零样本 MuJoCo 评测结果（`go2_mix_v2.npz`, v3.2b iter 3596, `25×17` @ 5 cm 高清扫描, delay=1）
+---
 
-### 从底往上连续上楼梯实测（`x = -4.2 m` 平地起步，`vx = 0.6 m/s`, 14 s）
-- **5 cm × 6 级 (`wide_h050`)**：**100% 登顶 + 下楼全通**（`dx = +7.19 m`, `tilt = 23.2°`）
-- **8 cm × 6 级 (`wide_h080`)**：**100% 登顶 + 下楼全通**（`dx = +7.06 m`, 爬升 `+0.46 m`, `tilt = 27.1°`）
-- **11 cm × 6 级 (`wide_h110`)**：**100% 登顶 + 下楼全通**（`dx = +5.97 m`, 爬升 **`+0.65 m`**, `tilt = 25.2°`）
-- **10 cm 阶梯 (`stairs1`)**：**100% 全通**（`dx = +5.57 m`, `tilt = 38.1°`）
+## 5 目录结构与技术文档
 
-### 三级梅花桩实测（`x = 0.0` 平地起步，14 s）
-- `stepping_stones`（40 cm 桩 / 10 cm 缝）：`vx = 0.4 / 0.6` **100% 存活**（`dx = +1.26 m`）
-- `stepping_stones_hard`（30 cm 桩 / 16 cm 缝）：`vx = 0.4 / 0.6 / 0.8` **100% 存活**（`dx = +1.27 m`）
-- `stepping_stones_10cm`（10×10 cm 小桩 / 12 cm 缝）：`vx = 0.4 / 0.6 / 0.8` **100% 存活**（最大推进 `dx = +1.41 m` 后卡缝；进一步连续穿越需改造 `ScanEncoder` 下采样瓶颈或引入四足局部高程补丁）
+```text
+go2-mix-train/
+├── src/mixcontroller_parkour/   # 环境、奖励、终止、2D 交错桩生成器与 CENet/Scan 网络
+├── contract/                    # 1075 维观测/动作统一契约 (layout.json)
+├── tools/                       # 训练/评测入口 (train_parkour.py / eval_parkour.py / play_parkour.py)
+├── analysis/                    # 权重导出 (export_ckpt.py) 与 NumPy 数值一致性校验
+├── assets/go2_mjcf/             # 与 MuJoCo 物理逐项对齐的 Go2 USD 资产
+├── runs/                        # 导出的轻量部署 .npz 策略权重
+├── tests/                       # 契约与前向/反向传播单元测试
+└── docs/                        # 完整设计文档、图表与排版优化 PDF
+```
 
-### 多地形与压力测试
-- **100% 存活地形**：`flat`、`slope_only`、`rough_only`、`rubble`、`boxes_only`、`stairs_only`、`mix_hard`、`hyb2`、`hyb3`
-
-### 压力测试（`scripts/eval_mix_v2.py --stress`）
-- **0 速度抗扰动站立**：平地 40 / 60 / 80 / **100 N**（0.2 s 脉冲）**全 100% 存活**（最大倾角 5.3° / 9.8° / 14.8° / 22.7°）；粗糙与斜坡 + 50 N **100% 存活**（`tilt ≤ 9.9°`）
-- **全向速度跟踪**：`vx = 0.3 / 0.6 / 0.9` → `0.36 / 0.66 / 0.94 m/s`；倒退 `-0.4 → -0.26`、横移 `±0.35 → +0.29 / -0.34`、原地转向 `+0.7 → +0.47`、转弯 `(0.5,-0.6) → (0.59,-0.36)`
-- **行走态抗外力**：平地 40 / 60 / **80 N** 外推 **100% 存活**（`tilt ≤ 19.9°`）；粗糙地面 + 60 N 外推 **100% 存活**（`tilt 10.7°`）
-- **陌生路面与 OOD 泛化**：摩擦 `mu = 0.15 / 0.25 / 0.40 / 0.80 / 1.20` **全 100%**；`+4 kg` 重载、±20% `kp` 失配、`delay = 0–3` 拍（60 ms）均 **100% 存活**
+| 技术文档 | Markdown | 图文 PDF |
+| :--- | :---: | :---: |
+| **系统设计**（架构、感知、接口契约） | [系统设计.md](docs/系统设计.md) | [系统设计.pdf](docs/系统设计.pdf) |
+| **训练方案**（课程、奖励、超参配方） | [训练方案.md](docs/训练方案.md) | [训练方案.pdf](docs/训练方案.pdf) |
+| **实验记录与架构演进**（v2→v3 完整实测） | [实验记录与架构演进.md](docs/实验记录与架构演进.md) | [实验记录与架构演进.pdf](docs/实验记录与架构演进.pdf) |
+| **参考文献索引** | [bibliography.md](docs/bibliography.md) | — |
