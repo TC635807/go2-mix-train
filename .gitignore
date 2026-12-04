@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# Training logs & heavy PyTorch checkpoints (export lightweight .npz to runs/)
+logs/
+*.pt
+*.ckpt
+*.tfevents*
+
+# Unused intermediate USD files (runtime loads assets/go2_mjcf/go2/go2_robot.usda)
+assets/go2_mjcf/go2/go2_flat.usda
+assets/go2_mjcf/go2/go2_physics.usda
+assets/go2_mjcf/go2/go2.usda
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,16 @@
+digraph pipeline {
+  graph [rankdir=LR, fontname="Noto Sans CJK SC", nodesep=0.36, ranksep=0.52, bgcolor="white", pad=0.18];
+  node  [shape=box, style="rounded,filled", fillcolor="#f2f5f9", color="#7f90a4", fontname="Noto Sans CJK SC", fontsize=13, margin="0.16,0.11", penwidth=1.2];
+  edge  [color="#52616f", penwidth=1.1, arrowsize=0.7, fontname="Noto Sans CJK SC", fontsize=11];
+
+  a [label="S0 冷启动\n平地 + 缓坡\n核心 + 辅助奖励\n2000 万步", fillcolor="#eef3f8"];
+  b [label="S1 单能力\n四个独立 run\n合计 2.4 亿步\n四个门禁 G1", fillcolor="#f2f5f9"];
+  c [label="S2 混合\n四类同场\n1.5 亿步\n门禁 G2", fillcolor="#eaf0f6"];
+  d [label="S3 精简蒸馏\nDAgger + MTS\n3000 万步\n门禁 G3", fillcolor="#e4ebf3"];
+  e [label="真机分级放行\n平地 → 台阶\n→ 箱体 → 横沟 → 桩阵", fillcolor="#dfe7ef"];
+
+  a -> b [label="G0 通过"];
+  b -> c [label="G1 通过"];
+  c -> d [label="G2 通过"];
+  d -> e [label="G3 通过"];
+}

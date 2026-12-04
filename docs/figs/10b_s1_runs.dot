@@ -1,0 +1,18 @@
+digraph runs {
+  graph [rankdir=LR, fontname="Noto Sans CJK SC", nodesep=0.32, ranksep=0.44, bgcolor="white", pad=0.18];
+  node  [shape=box, style="rounded,filled", fillcolor="#f2f5f9", color="#7f90a4", fontname="Noto Sans CJK SC", fontsize=13, margin="0.14,0.10", penwidth=1.2];
+  edge  [color="#52616f", penwidth=1.1, arrowsize=0.7];
+
+  s0 [label="S0 检查点\n权重 + 布局", fillcolor="#eef3f8"];
+  r1 [label="S1a 楼梯\n阶高 5 → 20 cm\n踏面 30 → 22 cm\n6000 万步"];
+  r2 [label="S1b 障碍\n箱高 0.10 → 0.35 m\n6000 万步"];
+  r3 [label="S1c 缝隙\n缝宽 0.10 → 0.50 m\n8000 万步"];
+  r4 [label="S1d 桩阵\n桩宽 20 → 12 cm\n桩距 0.25 → 0.45 m\n1 亿步"];
+  g  [label="门禁 G1\n单类成功率 ≥ 70%\n回退 2 档不复训\n不遗忘已训能力", fillcolor="#dde8f2"];
+
+  s0 -> r1;
+  r1 -> r2 [style=dashed, label="依次解锁"];
+  r2 -> r3 [style=dashed];
+  r3 -> r4 [style=dashed];
+  r4 -> g;
+}

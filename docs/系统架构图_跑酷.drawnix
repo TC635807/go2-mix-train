@@ -1,0 +1,1314 @@
+{
+ "type": "drawnix",
+ "version": 1,
+ "source": "web",
+ "elements": [
+  {
+   "id": "g_train_bg",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": ""
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     40,
+     40
+    ],
+    [
+     1600,
+     300
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "g_train_t",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "① 训练层（离线）"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     40,
+     40
+    ],
+    [
+     340,
+     82
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "g_perc_bg",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": ""
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     40,
+     330
+    ],
+    [
+     1600,
+     590
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "g_perc_t",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "② 感知与信息处理"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     40,
+     330
+    ],
+    [
+     340,
+     372
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "g_est_bg",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": ""
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     40,
+     620
+    ],
+    [
+     1600,
+     900
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "g_est_t",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "③ 估计与决策"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     40,
+     620
+    ],
+    [
+     340,
+     662
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "g_ctl_bg",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": ""
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     40,
+     930
+    ],
+    [
+     1600,
+     1180
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "g_ctl_t",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "④ 控制与执行"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     40,
+     930
+    ],
+    [
+     340,
+     972
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "g_iface_bg",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": ""
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     40,
+     1210
+    ],
+    [
+     1600,
+     1470
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "g_iface_t",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "⑤ 接口契约与验证"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     40,
+     1210
+    ],
+    [
+     340,
+     1252
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "t_gen",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "地形生成器\n楼梯 / 桩阵 / 横沟 / 箱体 各 8 档\n+ 组合赛道 20%\n掉缝与踩空终止判据"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     70,
+     108
+    ],
+    [
+     400,
+     238
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "t_env",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "并行环境 4096\n物理步 5 ms × decimation 4\n质量 ±10% · 摩擦 0.3—1.2\n动作延迟 0—3 步 · 扫描噪声 ±2 cm"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     430,
+     108
+    ],
+    [
+     760,
+     238
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "t_ppo",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "PPO + 辅助头\n裁剪 ε 0.2 · KL 自适应 0.01\n分类 / 先验 / 重建 各 0.2\n非对称 AC：critic 吃特权"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     790,
+     108
+    ],
+    [
+     1120,
+     238
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "t_exp",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "导出与校验\nstate_dict → npz + layout.json\n等价性样本 4096 条\nONNX 备用（onnxruntime）"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     1150,
+     108
+    ],
+    [
+     1500,
+     238
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "p_cloud",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "点云接入\nLiDAR L2 · 360°×96° · 11 Hz\n丢弃延迟 > 120 ms\n坐标变换仅取偏航"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     70,
+     400
+    ],
+    [
+     300,
+     525
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "p_map",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "体素高程图\n5 cm 格 · 取最大高度\n1 s 指数衰减\n输出 高度 h + 掩码 m"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     330,
+     400
+    ],
+    [
+     580,
+     525
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "p_scan",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "扫描 187 点\n17×11 · 间距 0.1 m\n特征 clip(z−h−h₀) ×5\n索引 x 外层 y 内层"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     610,
+     400
+    ],
+    [
+     830,
+     525
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "p_cls",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "地形分类 7 类\n输入 前方 patch 16×16\n卷积 16/32 → 全连接 64\n输出 类别 + 置信度"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     860,
+     400
+    ],
+    [
+     1090,
+     525
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "p_prior",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "落足先验 4×2\n可站立区：坡度 < 15°\n每腿 距离 r / 方位 θ\n仅桩阵与楼梯启用"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     1120,
+     400
+    ],
+    [
+     1370,
+     525
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "e_hist",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "本体历史缓冲\n5 帧 × 56 维 = 280\n每帧 48 本体 + 8 相位\n环形缓冲 · 10 Hz 取样"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     70,
+     690
+    ],
+    [
+     310,
+     850
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "e_cenet",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "CENet 共享编码器\nGRU 隐藏 128 · 10 Hz\n速度头 全连接 128 → 3\nz 头 μ / σ 各 16\n重建头 56（仅训练）"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     340,
+     690
+    ],
+    [
+     640,
+     850
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "e_fsm",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "模式状态机\n平地 / 上楼 / 下楼\n桩阵 / 缝隙 / 障碍\n消抖：5 帧进入\n10 帧退出"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     670,
+     690
+    ],
+    [
+     910,
+     850
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "e_actor",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "Actor 50 Hz\n本体 70 → 全连接 256-128\n扫描 187 → 卷积 16-32 → 池化 896 → 全连接 128\n上下文 z 16 → 全连接 32\n拼接 288 → 256-128 → 输出 12"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     940,
+     690
+    ],
+    [
+     1370,
+     850
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "c_ctrl",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "控制器节点 50 Hz\n观测 273 维拼装 · 截断 ±100\n限幅：关节 90% → 一阶平滑 → 力矩\n写 LowCmd · 记录 raw 动作"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     70,
+     1000
+    ],
+    [
+     400,
+     1140
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "c_pd",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "PD 500 Hz\nkp 20 / kd 1\n力矩饱和 23.7 / 23.7 / 45.43\n速度上限 30.1 / 30.1 / 15.7"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     440,
+     1000
+    ],
+    [
+     740,
+     1140
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "c_safe",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "安全监督 100 Hz\n倾角 > 25°\n力矩饱和 200 ms\n断流 > 250 ms\n触发即降速 + 阻尼"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     780,
+     1000
+    ],
+    [
+     1080,
+     1140
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "c_plant",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "执行对象\nMuJoCo 仿真 500 Hz\n真机 ROS 2 / DDS\n同节点图 · 只换数据源"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     1120,
+     1000
+    ],
+    [
+     1430,
+     1140
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "i_layout",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "layout.json（唯一真相）\nname / start / len / scale\nclip / source / frame\n训练组装 · 部署 builder · 导出 · 对账\n四方共读"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     70,
+     1275
+    ],
+    [
+     400,
+     1425
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "i_parity",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "回放对账\n观测逐维 max|Δ| = 0\n动作 max|Δ| ≤ 1e-6\n仿真 4 段 + 低成本真机"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     440,
+     1275
+    ],
+    [
+     740,
+     1425
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "i_test",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "分层测试\n单元：layout → builder\n地形：RayCaster 对解析值\n闭环：30 s 不摔\n四类地形各 32 回合"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     780,
+     1275
+    ],
+    [
+     1080,
+     1425
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "i_bench",
+   "type": "geometry",
+   "shape": "rectangle",
+   "angle": 0,
+   "opacity": 1,
+   "text": {
+    "children": [
+     {
+      "text": "验收口径\n分能力成功率与失败模式\nBarkour 四类各 10 次\n真机分级：平地→台阶→箱→缝→桩"
+     }
+    ],
+    "type": "paragraph",
+    "align": "center"
+   },
+   "points": [
+    [
+     1120,
+     1275
+    ],
+    [
+     1430,
+     1425
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a1",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     0.5,
+     1.0
+    ],
+    "boundId": "t_exp"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.5,
+     0.0
+    ],
+    "boundId": "e_actor"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     1325,
+     238
+    ],
+    [
+     1325,
+     315
+    ],
+    [
+     1155,
+     315
+    ],
+    [
+     1155,
+     690
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a2",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     0.5,
+     1.0
+    ],
+    "boundId": "t_gen"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.5,
+     0.0
+    ],
+    "boundId": "p_map"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     330,
+     238
+    ],
+    [
+     330,
+     315
+    ],
+    [
+     455,
+     315
+    ],
+    [
+     455,
+     400
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a3",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     0.5,
+     1.0
+    ],
+    "boundId": "p_scan"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.5,
+     0.0
+    ],
+    "boundId": "e_actor"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     720,
+     525
+    ],
+    [
+     720,
+     605
+    ],
+    [
+     1155,
+     605
+    ],
+    [
+     1155,
+     690
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a4",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     0.5,
+     1.0
+    ],
+    "boundId": "p_cls"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.5,
+     0.0
+    ],
+    "boundId": "e_fsm"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     975,
+     525
+    ],
+    [
+     975,
+     605
+    ],
+    [
+     790,
+     605
+    ],
+    [
+     790,
+     690
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a5",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     0.5,
+     1.0
+    ],
+    "boundId": "p_prior"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.9,
+     0.0
+    ],
+    "boundId": "e_actor"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     1245,
+     525
+    ],
+    [
+     1245,
+     623
+    ],
+    [
+     1400,
+     623
+    ],
+    [
+     1400,
+     690
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a6",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     1.0,
+     0.5
+    ],
+    "boundId": "e_cenet"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.0,
+     0.5
+    ],
+    "boundId": "e_actor"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     640,
+     770
+    ],
+    [
+     940,
+     770
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a7",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     1.0,
+     0.5
+    ],
+    "boundId": "e_fsm"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.0,
+     0.5
+    ],
+    "boundId": "e_actor"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     910,
+     770
+    ],
+    [
+     940,
+     770
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a8",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     0.5,
+     1.0
+    ],
+    "boundId": "e_actor"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.5,
+     0.0
+    ],
+    "boundId": "c_ctrl"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     1000,
+     850
+    ],
+    [
+     1000,
+     915
+    ],
+    [
+     330,
+     915
+    ],
+    [
+     330,
+     1000
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a9",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     1.0,
+     0.5
+    ],
+    "boundId": "c_ctrl"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.0,
+     0.5
+    ],
+    "boundId": "c_pd"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     400,
+     1070
+    ],
+    [
+     440,
+     1070
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a10",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     1.0,
+     0.5
+    ],
+    "boundId": "c_pd"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.0,
+     0.5
+    ],
+    "boundId": "c_safe"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     740,
+     1070
+    ],
+    [
+     780,
+     1070
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a11",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     1.0,
+     0.5
+    ],
+    "boundId": "c_safe"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.0,
+     0.5
+    ],
+    "boundId": "c_plant"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     1080,
+     1070
+    ],
+    [
+     1120,
+     1070
+    ]
+   ],
+   "strokeWidth": 2
+  },
+  {
+   "id": "a12",
+   "type": "arrow-line",
+   "shape": "elbow",
+   "source": {
+    "marker": "none",
+    "connection": [
+     1.0,
+     0.5
+    ],
+    "boundId": "c_plant"
+   },
+   "target": {
+    "marker": "arrow",
+    "connection": [
+     0.0,
+     0.5
+    ],
+    "boundId": "p_cloud"
+   },
+   "opacity": 1,
+   "points": [
+    [
+     1430,
+     1070
+    ],
+    [
+     1545,
+     1070
+    ],
+    [
+     1545,
+     315
+    ],
+    [
+     20,
+     315
+    ],
+    [
+     20,
+     460
+    ],
+    [
+     70,
+     460
+    ]
+   ],
+   "strokeWidth": 2
+  }
+ ],
+ "viewport": {
+  "zoom": 0.55,
+  "origination": [
+   10,
+   10
+  ]
+ },
+ "theme": {
+  "themeColorMode": "default"
+ }
+}

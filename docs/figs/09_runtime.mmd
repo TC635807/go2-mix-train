@@ -1,0 +1,17 @@
+flowchart TB
+  CM["/cmd_vel<br/>外部速度指令"] --> CN["controller_node<br/>50 Hz 主循环"]
+  LC["/lowstate<br/>关节 + IMU 500 Hz"] --> CN
+  HB["/perception/height_scan<br/>187 点 10 Hz"] --> CN
+  HM["/perception/heightmap<br/>40×32 高程图"] --> CN
+  TC["/perception/terrain_prob<br/>6 类概率"] --> CN
+  SM["/perception/scan_mask<br/>187 可观测位"] --> CN
+  PT["/utlidar/cloud<br/>点云 11 Hz"] --> PN["perception_node<br/>10 Hz 派生"]
+  LC --> PN
+  PN --> HB
+  PN --> HM
+  PN --> TC
+  PN --> SM
+  CN --> LO["/lowcmd<br/>12 关节目标 50 Hz"]
+  SF["safety_supervisor<br/>100 Hz 健康检查"] --> CN
+  LC --> SF
+  CN --> SF

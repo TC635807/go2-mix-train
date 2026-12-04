@@ -1,0 +1,80 @@
+{
+  "schema_version": 2,
+  "name": "go2_mix_locomotion",
+  "obs_dim": 1075,
+  "dtype": "float32",
+  "notes": {
+    "purpose": "Single source of truth for training, export, and MuJoCo/ROS2 deployment.",
+    "architecture": "DreamWaQ (50Hz CENet beta-VAE) + PIE/START (2-ch Scan CNN + Inpainting) + Asymmetric AC",
+    "normalize": false
+  },
+  "joint": {
+    "n": 12,
+    "isaac_order": [
+      "FL_hip_joint", "FL_thigh_joint", "FL_calf_joint",
+      "FR_hip_joint", "FR_thigh_joint", "FR_calf_joint",
+      "RL_hip_joint", "RL_thigh_joint", "RL_calf_joint",
+      "RR_hip_joint", "RR_thigh_joint", "RR_calf_joint"
+    ],
+    "deploy_order": [
+      "FR_hip_joint", "FR_thigh_joint", "FR_calf_joint",
+      "FL_hip_joint", "FL_thigh_joint", "FL_calf_joint",
+      "RR_hip_joint", "RR_thigh_joint", "RR_calf_joint",
+      "RL_hip_joint", "RL_thigh_joint", "RL_calf_joint"
+    ],
+    "q_home_deploy": [
+      -0.1, 0.8, -1.5,
+       0.1, 0.8, -1.5,
+      -0.1, 1.0, -1.5,
+       0.1, 1.0, -1.5
+    ]
+  },
+  "action": {
+    "dim": 12,
+    "semantics": "joint_position_target_rad_relative_to_home",
+    "formula": "q_des[i] = q_home[i] + action_scale * a[i]",
+    "home_offset": true,
+    "action_scale": 0.25,
+    "no_tanh": true,
+    "soft_joint_pos_limit_factor": 0.9,
+    "max_delay_steps": 2,
+    "deploy_delay_steps": 1,
+    "pd_gain": {
+      "kp": 20.0,
+      "kd": 1.0
+    }
+  },
+  "history": {
+    "len": 5,
+    "frame_dim": 45,
+    "past_frames": 4,
+    "freq_hz": 50.0,
+    "note": "CENet consumes 5 consecutive 50Hz scaled proprio frames [o_{t-4}, ..., o_t] = 225 dims."
+  },
+  "scan": {
+    "channels": 2,
+    "nx": 25,
+    "ny": 17,
+    "n": 425,
+    "spacing_m": 0.05,
+    "x_range": [-0.35, 0.85],
+    "y_range": [-0.40, 0.40],
+    "offset": [0.25, 0.0, 0.5],
+    "ordering": "yx",
+    "h0": 0.268,
+    "raw_clip_m": 0.45,
+    "scale": 5.0,
+    "max_distance": 10.0
+  },
+  "segments": [
+    {"name": "base_ang_vel",      "start": 0,   "len": 3,   "scale": 0.25, "clip": null},
+    {"name": "projected_gravity", "start": 3,   "len": 3,   "scale": 1.0,  "clip": [-1.0, 1.0]},
+    {"name": "velocity_command",  "start": 6,   "len": 3,   "scale": 1.0,  "clip": null},
+    {"name": "joint_pos_rel",     "start": 9,   "len": 12,  "scale": 1.0,  "clip": null},
+    {"name": "joint_vel",         "start": 21,  "len": 12,  "scale": 0.05, "clip": null},
+    {"name": "last_action",       "start": 33,  "len": 12,  "scale": 1.0,  "clip": null},
+    {"name": "scan_height",       "start": 45,  "len": 425, "scale": 5.0,  "clip": [-2.25, 2.25]},
+    {"name": "scan_mask",         "start": 470, "len": 425, "scale": 1.0,  "clip": [0.0, 1.0]},
+    {"name": "proprio_past",      "start": 895, "len": 180, "scale": 1.0,  "clip": null}
+  ]
+}

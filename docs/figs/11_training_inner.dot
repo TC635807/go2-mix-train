@@ -1,0 +1,35 @@
+digraph inner {
+  graph [rankdir=LR, fontname="Noto Sans CJK SC", nodesep=0.30, ranksep=0.50, bgcolor="white", pad=0.18];
+  node  [shape=box, style="rounded,filled", fillcolor="#f2f5f9", color="#7f90a4", fontname="Noto Sans CJK SC", fontsize=12.5, margin="0.13,0.09", penwidth=1.2];
+  edge  [color="#52616f", penwidth=1.0, arrowsize=0.65, fontname="Noto Sans CJK SC", fontsize=10.5];
+
+  env   [label="并行环境 4096\n四类地形 + 组合赛道"];
+  samp  [label="采样 24 步\n批 98,304"];
+  obs   [label="观测组装 460 维\n扫描 2×17×11\n+ 掩码 187"];
+  act   [label="Actor 前向\n输出 raw 动作 a"];
+  exec  [label="环境执行\nclip(q_home + a)"];
+  gae   [label="GAE λ 0.95\n超时自举 γV(s_T)"];
+  lab   [label="辅助标签\n前瞻地形 / 落足区\n真高程图"];
+  cen   [label="CENet 10 Hz\n窗口预热 10 帧\n输出 z 16 + v̂"];
+  loss  [label="总损失\nPPO + 分类 0.2\n+ 先验 0.2 + 重建 0.2\n+ KL 0.5 + 速度 1.0", fillcolor="#e8eef5"];
+  adam  [label="Adam 1e-3\nKL 自适应 0.01\n梯度裁剪 1.0", fillcolor="#e8eef5"];
+  eval  [label="每 20 回合结算\n成功率 / 位移 / 变异系数"];
+  lvl   [label="地形档 +1 或 −2\n能力解锁与回退", fillcolor="#dde8f2"];
+
+  env -> samp -> obs -> act -> exec;
+  exec -> env [style=dashed, label="下一拍", constraint=false];
+  samp -> gae;
+  samp -> lab;
+  act -> cen;
+  gae -> loss;
+  lab -> loss;
+  cen -> loss;
+  loss -> adam;
+  adam -> act [style=dashed, label="权重更新", constraint=false];
+  exec -> eval [style=dotted];
+  eval -> lvl;
+  lvl -> env [style=dashed, label="地形换档", constraint=false];
+
+  {rank=same; gae; lab; cen;}
+  {rank=same; eval; lvl;}
+}
